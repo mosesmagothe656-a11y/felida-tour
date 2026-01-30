@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Felida Tours</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f7f7f7; color: #333; }
+
+header {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    background: #004080;
+    padding: 15px;
+}
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+section { padding: 60px 20px; max-width: 1000px; margin: auto; }
+h2 { text-align: center; color: #004080; margin-bottom: 20px; }
+
+.tours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.tour-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+.tour-card:hover { transform: translateY(-5px); }
+
+.tour-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.tour-info { padding: 15px; }
+.tour-info h3 { color: #004080; margin-bottom: 10px; }
+
+button {
+    background: #004080;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover { background: #ffd700; color: #004080; }
+
+.booking-form {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 600px;
+    margin: auto;
+}
+
+.booking-form input, .booking-form button {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    background: #e6f0ff;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+.history-item img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+footer {
+    background: #004080;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Felida Tours</h1>
+<p>Discover unforgettable journeys, explore hidden gems, and create memories that last a lifetime.</p>
+</header>
+
+<nav>
+<a href="#tours">Tours</a>
+<a href="#booking">Booking</a>
+<a href="#history">History</a>
+</nav>
+
+<section id="tours">
+<h2>Our Tours</h2>
+
+<div class="tours-grid">
+
+<!-- Mountain -->
+<div class="tour-card">
+<img src="https://images.unsplash.com/photo-1549880338-65ddcdfd017b">
+<div class="tour-info">
+<h3>Mountain Adventure</h3>
+<p>
+Conquer the peaks and sleep under the stars—join our 7-day mountain adventure for hiking,
+camping, and memories that will last a lifetime.
+</p>
+<p><strong>$650</strong></p>
+<button onclick="selectTour('Mountain Adventure',650)">Book Now</button>
+</div>
+</div>
+
+<!-- Beach -->
+<div class="tour-card">
+<img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e">
+<div class="tour-info">
+<h3>Beach Holiday</h3>
+<p>
+Escape the ordinary—join us for 5 sun-soaked days on the beach, where every wave promises
+adventure, relaxation, and memories you’ll never forget.
+</p>
+<p><strong>$1000</strong></p>
+<button onclick="selectTour('Beach Holiday',1000)">Book Now</button>
+</div>
+</div>
+
+<!-- City -->
+<div class="tour-card">
+<img src="https://images.unsplash.com/photo-1544986581-efac024faf62">
+<div class="tour-info">
+<h3>City Explorer</h3>
+<p>
+Immerse yourself in the vibrant life of the city and the serene beauty of the national park—
+four days of culture, adventure, and unforgettable memories await!
+</p>
+<p><strong>$900</strong></p>
+<button onclick="selectTour('City Explorer',900)">Book Now</button>
+</div>
+</div>
+
+<!-- Mara -->
+<div class="tour-card">
+<img src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e">
+<div class="tour-info">
+<h3>Mara Experience</h3>
+<p>
+Embark on the ultimate 5 Day Mara adventure—glide over golden savannahs in a hot air balloon,
+track majestic wildlife on thrilling game drives, and immerse yourself in vibrant Maasai culture.
+</p>
+<p><strong>$5000</strong></p>
+<button onclick="selectTour('Mara Experience',5000)">Book Now</button>
+</div>
+</div>
+
+</div>
+</section>
+
+<section id="booking">
+<h2>Book Your Tour</h2>
+<div class="booking-form">
+<form onsubmit="bookTour(event)">
+<input type="text" id="name" placeholder="Your Name" required>
+<input type="text" id="tour" placeholder="Selected Tour" readonly required>
+<input type="hidden" id="price">
+<input type="file" id="photo" accept="image/*">
+<button type="submit">Confirm Booking</button>
+</form>
+<p id="result"></p>
+</div>
+</section>
+
+<section id="history">
+<h2>Booking History</h2>
+<div id="historyList">No bookings yet.</div>
+</section>
+
+<footer>
+&copy; 2026 Felida Tours. All Rights Reserved.
+</footer>
+
+<script>
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+function selectTour(name, price) {
+    document.getElementById("tour").value = name;
+    document.getElementById("price").value = price;
+}
+
+function bookTour(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const tour = document.getElementById("tour").value;
+    const price = parseInt(document.getElementById("price").value);
+
+    if (!tour || isNaN(price)) {
+        document.getElementById("result").innerText = "Please select a tour first.";
+        return;
+    }
+
+    const photoInput = document.getElementById("photo");
+    const date = new Date().toLocaleString();
+
+    if (photoInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => saveBooking(name, tour, price, date, e.target.result);
+        reader.readAsDataURL(photoInput.files[0]);
+    } else {
+        saveBooking(name, tour, price, date, "");
+    }
+
+    e.target.reset();
+}
+
+function saveBooking(name, tour, price, date, photo) {
+    bookings.push({ name, tour, price, date, photo });
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+    document.getElementById("result").innerText = "Booking Confirmed!";
+    showHistory();
+}
+
+function showHistory() {
+    const list = document.getElementById("historyList");
+    if (!bookings.length) {
+        list.innerText = "No bookings yet.";
+        return;
+    }
+
+    list.innerHTML = bookings.map(b => `
+        <div class="history-item">
+            ${b.photo ? `<img src="${b.photo}">` : ""}
+            <div>
+                <strong>${b.name}</strong> booked <strong>${b.tour}</strong><br>
+                Price: $${b.price} | ${b.date}
+            </div>
+        </div>
+    `).join("");
+}
+
+showHistory();
+</script>
+
+</body>
+</html>
